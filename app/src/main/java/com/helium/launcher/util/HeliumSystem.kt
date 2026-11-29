@@ -59,16 +59,10 @@ object HeliumSystem {
     fun openAiStudio(context: Context) =
         openUrl(context, "https://aistudio.google.com/app/apikey")
 
-    /** Collapses the notification shade, like a real launcher does on swipe down. */
+    /** Opens the notification shade. There is no public SDK API for this, so use reflection. */
     fun expandStatusBar(context: Context) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            val statusBarManager =
-                context.getSystemService(android.app.StatusBarManager::class.java)
-            runCatching { statusBarManager?.expandNotificationsPanel() }
-            return
-        }
+        val service = context.getSystemService("statusbar") ?: return
         runCatching {
-            val service = context.getSystemService("statusbar")
             val clazz = Class.forName("android.app.StatusBarManager")
             val method = clazz.getMethod("expandNotificationsPanel")
             method.invoke(service)
